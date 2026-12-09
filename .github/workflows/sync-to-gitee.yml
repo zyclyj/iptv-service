@@ -1,0 +1,23 @@
+name: Sync to Gitee
+
+on:
+  schedule:
+    # 每6小时自动检查一次原作者是否有更新 (UTC时间)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout original repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          repository: vbskycn/iptv        # ← 这里，短格式
+
+      - name: Push to Gitee
+        run: |
+          git remote add gitee https://${{ secrets.GITEE_USERNAME }}:${{ secrets.GITEE_PASSWORD }}@gitee.com/${{ secrets.GITEE_USERNAME }}/iptv.git
+          git push gitee --all --force
+          git push gitee --tags --force
